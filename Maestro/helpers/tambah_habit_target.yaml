@@ -1,0 +1,34 @@
+appId: com.example.aplikasi_1
+---
+# Subflow: menambah habit dengan target mingguan tertentu.
+# Env wajib: NAMA, POINT (titik tap pada slider), LABEL (teks badge target yang harus muncul)
+# Contoh POINT: 7% = target 1, 35% = target 3, 50% = target 4, 93% = target 7
+- tapOn:
+    id: "nav_habits"
+- scrollUntilVisible:
+    element:
+      id: "btn_add_card"
+- tapOn:
+    id: "btn_add_card"
+- assertVisible: "Tambah Habit"
+- tapOn:
+    id: "input_nama"
+- inputText: "${NAMA}"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "slider_target"
+- tapOn:
+    id: "slider_target"
+    point: "${POINT}"
+- assertVisible: "${LABEL}"
+- scrollUntilVisible:
+    element:
+      id: "btn_simpan"
+- tapOn:
+    id: "btn_simpan"
+- scrollUntilVisible:
+    element:
+      id: "habit_card_${NAMA}"
+- assertVisible:
+    id: "habit_card_${NAMA}"

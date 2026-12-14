@@ -1,0 +1,35 @@
+appId: com.example.aplikasi_1
+name: "TC-09 Siklus selesai dan sinkronisasi Dashboard"
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Olahraga"
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Baca Buku"
+# Langkah 1: centang
+- tapOn:
+    id: "check_Olahraga"
+- assertVisible: "1/2 Tugas"
+- takeScreenshot: TC-09_langkah1
+# Langkah 2: Dashboard sinkron tanpa tarik untuk menyegarkan
+- tapOn:
+    id: "nav_home"
+- assertVisible: "50%"
+- takeScreenshot: TC-09_langkah2
+# Langkah 3: batalkan centang
+- tapOn:
+    id: "nav_habits"
+- tapOn:
+    id: "check_Olahraga"
+- assertVisible: "0/2 Tugas"
+- takeScreenshot: TC-09_langkah3
+# Langkah 4: Dashboard kembali 0%
+- tapOn:
+    id: "nav_home"
+- assertVisible: "0%"
+- takeScreenshot: TC-09_langkah4

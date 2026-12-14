@@ -1,0 +1,38 @@
+appId: com.example.aplikasi_1
+name: "TC-03 Menolak nama kosong dan nama berisi spasi"
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "btn_add_habit"
+- assertVisible: "Tambah Habit"
+# Nama kosong
+- scrollUntilVisible:
+    element:
+      id: "btn_simpan"
+- tapOn:
+    id: "btn_simpan"
+- assertVisible: "Wajib diisi"
+- takeScreenshot: TC-03_kosong
+# Nama berisi tiga spasi
+- scrollUntilVisible:
+    element:
+      id: "input_nama"
+    direction: UP
+- tapOn:
+    id: "input_nama"
+- inputText: "   "
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "btn_simpan"
+- tapOn:
+    id: "btn_simpan"
+- assertVisible: "Wajib diisi"
+- assertVisible: "Tambah Habit"
+- takeScreenshot: TC-03_spasi
+# Tidak ada habit yang tersimpan
+- back
+- tapOn:
+    id: "nav_habits"
+- assertVisible: "Belum ada habit!"

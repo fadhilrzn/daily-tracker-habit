@@ -1,0 +1,45 @@
+appId: com.example.aplikasi_1
+name: "TC-06 Mengubah habit tanpa mengubah riwayat (versi otomatis, tanpa ganti tanggal)"
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Olahraga"
+- tapOn:
+    id: "check_Olahraga"
+- tapOn:
+    id: "habit_card_Olahraga"
+- assertVisible: "1 hari beruntun"
+- assertVisible: "1 dari 7 Hari Selesai"
+- takeScreenshot: TC-06_sebelum
+# Ubah nama dan target
+- tapOn: "Ubah habit"
+- tapOn:
+    id: "input_nama"
+- eraseText: 30
+- inputText: "Gym"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "slider_target"
+- tapOn:
+    id: "slider_target"
+    point: "50%,50%"
+- assertVisible: "4 hari/minggu"
+- scrollUntilVisible:
+    element:
+      id: "btn_simpan"
+- tapOn:
+    id: "btn_simpan"
+# Riwayat dan streak harus sama, hanya target yang berubah
+- tapOn:
+    id: "nav_habits"
+- assertVisible:
+    id: "habit_card_Gym"
+- tapOn:
+    id: "habit_card_Gym"
+- assertVisible: "1 hari beruntun"
+- assertVisible: "1 dari 4 Hari Selesai"
+- takeScreenshot: TC-06_sesudah

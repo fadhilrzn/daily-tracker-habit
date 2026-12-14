@@ -73,12 +73,50 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
 
     if (habitId != null) {
       if (_reminderTime != null) {
-        await NotificationService().scheduleHabitReminder(
+        final exact = await NotificationService().scheduleHabitReminder(
           habitId: habitId,
           habitName: _nameController.text.trim(),
           hour: _reminderTime!.hour,
           minute: _reminderTime!.minute,
         );
+
+        // Kalau izin exact alarm belum ada, tampilkan panduan
+        if (!exact && mounted) {
+          await showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
+              title: const Text(
+                'Aktifkan Alarm Tepat Waktu',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              content: const Text(
+                'Agar pengingat muncul tepat pada jam yang dipilih, '
+                'kamu perlu mengizinkan "Alarms & Reminders" untuk app ini.\n\n'
+                'Caranya:\n'
+                '1. Tap "Buka Pengaturan" di bawah\n'
+                '2. Cari "Daily Habit Tracker"\n'
+                '3. Aktifkan izinnya\n'
+                '4. Kembali ke app',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Nanti Saja'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await NotificationService().openExactAlarmSettings();
+                  },
+                  child: const Text('Buka Pengaturan'),
+                ),
+              ],
+            ),
+          );
+        }
       } else {
         await NotificationService().cancelHabitReminder(habitId);
       }
@@ -91,6 +129,9 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         title: Text(widget.habit == null ? 'Tambah Habit' : 'Ubah Habit'),
       ),
       body: Padding(
@@ -108,7 +149,7 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
-              ),
+              ).maestroId('input_nama'),
               const SizedBox(height: 18),
               _label('Deskripsi (opsional)'),
               const SizedBox(height: 8),
@@ -143,7 +184,7 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
                 label: '$_targetPerWeek',
                 activeColor: AppColors.primary,
                 onChanged: (v) => setState(() => _targetPerWeek = v.round()),
-              ),
+              ).maestroId('slider_target', container: true),
               const SizedBox(height: 18),
               _label('Pengingat Harian'),
               const SizedBox(height: 8),
@@ -199,7 +240,7 @@ class _AddEditHabitScreenState extends State<AddEditHabitScreen> {
                   onPressed: _save,
                   icon: const Icon(Icons.check_rounded),
                   label: const Text('Simpan'),
-                ),
+                ).maestroId('btn_simpan'),
               ),
             ],
           ),

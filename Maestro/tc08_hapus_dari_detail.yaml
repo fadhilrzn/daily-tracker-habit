@@ -1,0 +1,18 @@
+appId: com.example.aplikasi_1
+name: "TC-08 Menghapus dari halaman detail"
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Baca Buku"
+- tapOn:
+    id: "habit_card_Baca Buku"
+- tapOn: "Hapus habit"
+- assertVisible: "Hapus habit\\?"
+- takeScreenshot: TC-08_dialog
+- tapOn: "Hapus"
+- assertNotVisible:
+    id: "habit_card_Baca Buku"
+- assertVisible: "Belum ada habit!"

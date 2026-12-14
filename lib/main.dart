@@ -10,10 +10,10 @@ final themeService = ThemeService();
 final habitRefreshNotifier = ValueNotifier<int>(
   0,
 ); // naik setiap ada perubahan habit
-const String kUserName = 'Rozin';
+const String kUserName = '';
 
 class AppColors {
-  static const background = Color(0xFFF0EFE7);
+  static const background = Colors.white;
   static const black = Color(0xFF0D0D0D);
   static const white = Colors.white;
   static const primary = Color(0xFF5B6CF8); // biru ungu
@@ -29,6 +29,25 @@ class AppColors {
     Color(0xFFFFCDB8), // salmon
     Color(0xFFD4D0F5), // lavender
   ];
+}
+
+/// Penanda elemen untuk automation test (Maestro). Tidak mengubah tampilan.
+/// [id] menjadi resource-id di Android, [label] menjadi teks yang bisa dibaca.
+extension MaestroId on Widget {
+  Widget maestroId(
+    String id, {
+    String? label,
+    bool container = false,
+    bool button = false,
+  }) {
+    return Semantics(
+      identifier: id,
+      label: label,
+      container: container,
+      button: button,
+      child: this,
+    );
+  }
 }
 
 void main() async {
@@ -151,7 +170,7 @@ class _HomePageState extends State<HomePage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // ikon Dashboard
-              _navIcon(index: 0, icon: Icons.home_rounded),
+              _navIcon(index: 0, icon: Icons.home_rounded, id: 'nav_home'),
 
               // tombol + tengah
               GestureDetector(
@@ -181,10 +200,10 @@ class _HomePageState extends State<HomePage> {
                     size: 28,
                   ),
                 ),
-              ),
+              ).maestroId('btn_add_habit', button: true),
 
               // ikon Habits
-              _navIcon(index: 1, icon: Icons.task_alt_rounded),
+              _navIcon(index: 1, icon: Icons.task_alt_rounded, id: 'nav_habits'),
             ],
           ),
         ),
@@ -192,7 +211,11 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _navIcon({required int index, required IconData icon}) {
+  Widget _navIcon({
+    required int index,
+    required IconData icon,
+    required String id,
+  }) {
     final isSelected = _currentIndex == index;
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
@@ -216,6 +239,6 @@ class _HomePageState extends State<HomePage> {
           color: isSelected ? AppColors.black : Colors.grey.shade500,
         ),
       ),
-    );
+    ).maestroId(id, button: true);
   }
 }

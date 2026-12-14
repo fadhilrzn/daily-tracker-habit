@@ -1,0 +1,28 @@
+appId: com.example.aplikasi_1
+name: "TC-16 Data bertahan setelah aplikasi dihentikan"
+---
+# stopApp menghentikan aplikasi tanpa menghapus data.
+# Pemeriksaan lewat Pengaturan > Paksa berhenti tetap dilakukan manual untuk bukti TC-16.
+- launchApp:
+    clearState: true
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Olahraga"
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Baca Buku"
+- tapOn:
+    id: "check_Olahraga"
+- assertVisible: "1/2 Tugas"
+- stopApp
+- launchApp
+- tapOn:
+    id: "nav_habits"
+- assertVisible:
+    id: "habit_card_Olahraga"
+- assertVisible:
+    id: "habit_card_Baca Buku"
+- assertVisible: "1/2 Tugas"
+- takeScreenshot: TC-16_setelah_dihentikan

@@ -1,0 +1,32 @@
+appId: com.example.aplikasi_1
+name: "TC-15 Offline: tidak crash dan fungsi inti berjalan"
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+# Bila setAirplaneMode tidak berpengaruh di emulator, aktifkan mode pesawat secara manual,
+# hapus dua baris setAirplaneMode, lalu jalankan flow ini.
+- launchApp:
+    clearState: true
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- assertVisible: "Siap untuk hari ini\\?"
+- takeScreenshot: TC-15_dashboard_offline
+# Fungsi inti: tambah, centang, hapus tanpa internet
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Offline Habit"
+- tapOn:
+    id: "check_Offline Habit"
+- assertVisible: "1/1 Tugas"
+- tapOn:
+    id: "habit_card_Offline Habit"
+- tapOn: "Hapus habit"
+- tapOn: "Hapus"
+- assertVisible: "Belum ada habit!"
+# Menurut SRS FR-10, kutipan fallback lokal harus tampil saat offline.
+# Langkah ini GAGAL selama kartu masih menampilkan "Memuat kutipan..." (kandidat DEF-01).
+- tapOn:
+    id: "nav_home"
+- assertNotVisible: "Memuat kutipan..."

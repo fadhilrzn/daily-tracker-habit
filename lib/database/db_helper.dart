@@ -37,6 +37,7 @@ class DBHelper {
             reminder_minute INTEGER
           )
         ''');
+
         await db.execute('''
           CREATE TABLE habit_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,8 +50,10 @@ class DBHelper {
         ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2)
+        if (oldVersion < 2) {
           await db.execute('ALTER TABLE habits ADD COLUMN icon_code INTEGER');
+        }
+
         if (oldVersion < 3) {
           await db.execute(
             'ALTER TABLE habits ADD COLUMN target_per_week INTEGER NOT NULL DEFAULT 7',
@@ -62,10 +65,12 @@ class DBHelper {
             'ALTER TABLE habits ADD COLUMN reminder_minute INTEGER',
           );
         }
-        if (oldVersion < 4)
+
+        if (oldVersion < 4) {
           await db.execute(
             "ALTER TABLE habits ADD COLUMN description TEXT DEFAULT ''",
           );
+        }
       },
     );
   }
@@ -118,11 +123,13 @@ class DBHelper {
     bool isCompleted,
   ) async {
     final db = await database;
+
     final existing = await db.query(
       'habit_logs',
       where: 'habit_id = ? AND date = ?',
       whereArgs: [habitId, date],
     );
+
     if (existing.isEmpty) {
       await db.insert('habit_logs', {
         'habit_id': habitId,
@@ -152,58 +159,121 @@ class DBHelper {
 
   Future<int> getStreak(int habitId) async {
     final db = await database;
+
     final result = await db.query(
       'habit_logs',
       where: 'habit_id = ? AND is_completed = 1',
       whereArgs: [habitId],
     );
+
     if (result.isEmpty) return 0;
+
     final completedDates = result
         .map((e) => DateTime.parse(e['date'] as String))
         .toList();
+
     int streak = 0;
+
     final today = DateTime(
       DateTime.now().year,
       DateTime.now().month,
       DateTime.now().day,
     );
+
     final isTodayCompleted = completedDates.any((d) => _isSameDay(d, today));
+
     var cursor = isTodayCompleted
         ? today
         : today.subtract(const Duration(days: 1));
+
     while (completedDates.any((d) => _isSameDay(d, cursor))) {
       streak++;
       cursor = cursor.subtract(const Duration(days: 1));
     }
+
     return streak;
   }
 
   Future<Map<String, bool>> getCompletionMapForHabit(int habitId) async {
     final db = await database;
+
     final result = await db.query(
       'habit_logs',
       where: 'habit_id = ?',
       whereArgs: [habitId],
     );
+
     final map = <String, bool>{};
+
     for (final row in result) {
       map[row['date'] as String] = (row['is_completed'] as int) == 1;
     }
+
     return map;
   }
 
+  // Menghitung penyelesaian habit pada minggu ini, mulai Senin.
   Future<int> getCompletionsThisWeek(int habitId) async {
     final db = await database;
     final now = DateTime.now();
-    final monday = now.subtract(Duration(days: now.weekday - 1));
-    final mondayKey = DateFormat(
-      'yyyy-MM-dd',
-    ).format(DateTime(monday.year, monday.month, monday.day));
+
+    final monday = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: now.weekday - 1));
+
+    final mondayKey = DateFormat('yyyy-MM-dd').format(monday);
+
+    final nextMonday = monday.add(const Duration(days: 7));
+    final nextMondayKey = DateFormat('yyyy-MM-dd').format(nextMonday);
+
     final result = await db.query(
       'habit_logs',
-      where: 'habit_id = ? AND is_completed = 1 AND date >= ?',
-      whereArgs: [habitId, mondayKey],
+      where: '''
+        habit_id = ?
+        AND is_completed = 1
+        AND date >= ?
+        AND date < ?
+      ''',
+      whereArgs: [habitId, mondayKey, nextMondayKey],
     );
+
+    return result.length;
+  }
+
+  // METHOD BARU:
+  // Menghitung penyelesaian habit pada minggu sebelumnya.
+  // Minggu dihitung dari Senin sampai Minggu.
+  Future<int> getCompletionsLastWeek(int habitId) async {
+    final db = await database;
+    final now = DateTime.now();
+
+    // Senin pada minggu ini.
+    final mondayThisWeek = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: now.weekday - 1));
+
+    // Senin pada minggu sebelumnya.
+    final mondayLastWeek = mondayThisWeek.subtract(const Duration(days: 7));
+
+    final mondayLastWeekKey = DateFormat('yyyy-MM-dd').format(mondayLastWeek);
+
+    final mondayThisWeekKey = DateFormat('yyyy-MM-dd').format(mondayThisWeek);
+
+    final result = await db.query(
+      'habit_logs',
+      where: '''
+        habit_id = ?
+        AND is_completed = 1
+        AND date >= ?
+        AND date < ?
+      ''',
+      whereArgs: [habitId, mondayLastWeekKey, mondayThisWeekKey],
+    );
+
     return result.length;
   }
 }

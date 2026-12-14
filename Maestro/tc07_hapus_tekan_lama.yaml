@@ -1,0 +1,34 @@
+appId: com.example.aplikasi_1
+name: "TC-07 Menghapus lewat tekan lama: Batal, lalu Hapus (bagian UI)"
+---
+# Pemeriksaan tabel habit_logs (langkah 3 di TC-07) tetap manual lewat Database Inspector.
+- launchApp:
+    clearState: true
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Olahraga"
+- tapOn:
+    id: "check_Olahraga"
+- assertVisible: "1/1 Tugas"
+# Batal
+- longPressOn:
+    id: "habit_card_Olahraga"
+- assertVisible: "Hapus habit\\?"
+- takeScreenshot: TC-07_dialog
+- tapOn: "Batal"
+- assertVisible:
+    id: "habit_card_Olahraga"
+# Hapus
+- longPressOn:
+    id: "habit_card_Olahraga"
+- tapOn: "Hapus"
+- assertNotVisible:
+    id: "habit_card_Olahraga"
+- assertVisible: "Belum ada habit!"
+# Dashboard harus ikut berubah: Habit Aktif dan Selesai sama-sama 00
+- tapOn:
+    id: "nav_home"
+- assertVisible: "00"
+- assertNotVisible: "01"
+- takeScreenshot: TC-07_dashboard

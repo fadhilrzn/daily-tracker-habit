@@ -17,7 +17,7 @@ Aplikasi mobile Android untuk membantu pengguna membangun dan memantau kebiasaan
 
 ---
 
-##  Teknologi yang Digunakan
+##   Teknologi yang Digunakan
 
 - **Flutter** — Framework UI cross-platform
 - **SQLite** (`sqflite`) — Penyimpanan data lokal (tabel `habits` dan `habit_logs`)

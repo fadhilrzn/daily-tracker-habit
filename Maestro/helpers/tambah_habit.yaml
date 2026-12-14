@@ -1,0 +1,27 @@
+appId: com.example.aplikasi_1
+---
+# Subflow: menambah satu habit dengan target bawaan (setiap hari) lewat kartu "Tambah Baru"
+# di tab Habits, supaya daftar langsung ter-refresh.
+# Env wajib: NAMA
+- tapOn:
+    id: "nav_habits"
+- scrollUntilVisible:
+    element:
+      id: "btn_add_card"
+- tapOn:
+    id: "btn_add_card"
+- assertVisible: "Tambah Habit"
+- tapOn:
+    id: "input_nama"
+- inputText: "${NAMA}"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "btn_simpan"
+- tapOn:
+    id: "btn_simpan"
+- scrollUntilVisible:
+    element:
+      id: "habit_card_${NAMA}"
+- assertVisible:
+    id: "habit_card_${NAMA}"

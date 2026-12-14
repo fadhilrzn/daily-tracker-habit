@@ -1,0 +1,14 @@
+appId: com.example.aplikasi_1
+name: "TC-13 Tema dan persistensinya"
+---
+# Label tombol tema berubah mengikuti tema aktif (butuh tooltip pada IconButton tema).
+- launchApp:
+    clearState: true
+- assertVisible: "Mode gelap"
+- tapOn: "Mode gelap"
+- assertVisible: "Mode terang"
+- takeScreenshot: TC-13_gelap
+- stopApp
+- launchApp
+- assertVisible: "Mode terang"
+- takeScreenshot: TC-13_setelah_dibuka_ulang

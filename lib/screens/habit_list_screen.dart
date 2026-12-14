@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../database/db_helper.dart';
 import '../models/habit_model.dart';
 import '../main.dart';
+import '../services/notification_service.dart';
 import 'add_edit_habit_screen.dart';
 import 'habit_detail_screen.dart';
 
@@ -143,20 +144,19 @@ class _HabitListScreenState extends State<HabitListScreen> {
               ),
               actions: [
                 GestureDetector(
-                  onTap: () {
-                    // Tombol lonceng: tampilkan info reminder yang aktif
+                  onTap: () async {
+                    // Test langsung
+                    await NotificationService().showTestNotification();
+                    if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(
-                          _habits.where((h) => h.hasReminder).isEmpty
-                              ? 'Belum ada reminder yang diatur'
-                              : 'Reminder aktif: ${_habits.where((h) => h.hasReminder).map((h) => "${h.name} (${h.reminderLabel})").join(", ")}',
+                        content: const Text(
+                          '⚡ Test langsung dikirim! Cek notifikasi sekarang.',
                         ),
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        duration: const Duration(seconds: 3),
                       ),
                     );
                   },
@@ -474,6 +474,10 @@ class _HabitListScreenState extends State<HabitListScreen> {
                               )
                             : CustomPaint(painter: _DashedCirclePainter()),
                       ),
+                    ).maestroId(
+                      'check_${habit.name}',
+                      container: true,
+                      button: true,
                     ),
                   ],
                 ),
@@ -519,7 +523,7 @@ class _HabitListScreenState extends State<HabitListScreen> {
               ],
             ),
           ),
-        );
+        ).maestroId('habit_card_${habit.name}', container: true);
       },
     );
   }
@@ -564,7 +568,7 @@ class _HabitListScreenState extends State<HabitListScreen> {
           ),
         ),
       ),
-    );
+    ).maestroId('btn_add_card', container: true, button: true);
   }
 
   // ─── Progres Mingguan ──────────────────────────────────────────

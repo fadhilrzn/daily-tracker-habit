@@ -43,6 +43,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _loadData() async {
     final habits = await _dbHelper.getHabits();
     final logs = await _dbHelper.getLogsForDate(_dbHelper.todayKey);
+    if (!mounted) return;
     setState(() {
       _habits = habits;
       _todayLogs = logs;
@@ -50,21 +51,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     try {
       final quote = await _quoteService.getRandomQuote();
+      if (!mounted) return;
       setState(() {
         _quote = quote;
         _loadingQuote = false;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() => _loadingQuote = false);
     }
 
     try {
       final weather = await _weatherService.getCurrentWeather();
+      if (!mounted) return;
       setState(() {
         _weather = weather;
         _loadingWeather = false;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() => _loadingWeather = false);
     }
   }
@@ -106,18 +111,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
               elevation: 0,
               title: Row(
                 children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primary,
-                      border: Border.all(color: AppColors.black, width: 2),
-                    ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      color: Colors.white,
-                      size: 18,
+                  GestureDetector(
+                    onTap: null,
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.primary,
+                        border: Border.all(color: AppColors.black, width: 2),
+                      ),
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -128,6 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
                       ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -142,15 +151,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       width: 1.5,
                     ),
                   ),
-                  child: IconButton(
-                    icon: Icon(
-                      themeService.isDarkMode
-                          ? Icons.light_mode_rounded
-                          : Icons.dark_mode_rounded,
-                      size: 20,
+                  // AnimatedBuilder: ikon dan label ikut berubah saat tema diganti
+                  // (HomePage memakai halaman const, jadi tidak rebuild sendiri).
+                  child: AnimatedBuilder(
+                    animation: themeService,
+                    builder: (context, _) => IconButton(
+                      icon: Icon(
+                        themeService.isDarkMode
+                            ? Icons.light_mode_rounded
+                            : Icons.dark_mode_rounded,
+                        size: 20,
+                      ),
+                      onPressed: () =>
+                          themeService.toggleTheme(!themeService.isDarkMode),
+                    ).maestroId(
+                      'btn_tema',
+                      label: themeService.isDarkMode
+                          ? 'Mode terang'
+                          : 'Mode gelap',
+                      button: true,
                     ),
-                    onPressed: () =>
-                        themeService.toggleTheme(!themeService.isDarkMode),
                   ),
                 ),
               ],
@@ -181,6 +201,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildHeroBanner() {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.primary,
@@ -217,20 +238,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: const Color(0xFF3CB371),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.black, width: 2),
-            ),
-            child: const Icon(
-              Icons.task_alt_rounded,
-              color: Colors.white,
-              size: 48,
-            ),
+          const SizedBox(width: 8),
+          // Pengganti gambar: ikon bawaan Flutter
+          const Icon(
+            Icons.local_fire_department_rounded,
+            color: Colors.white,
+            size: 72,
           ),
         ],
       ),

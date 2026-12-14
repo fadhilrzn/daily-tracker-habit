@@ -1,0 +1,37 @@
+appId: com.example.aplikasi_1
+name: "TC-01 Menyimpan habit valid"
+---
+- launchApp:
+    clearState: true
+# Langkah sesuai TC-01: tombol + di bottom nav, isi nama, slider ke 3, Simpan
+- tapOn:
+    id: "btn_add_habit"
+- assertVisible: "Tambah Habit"
+- tapOn:
+    id: "input_nama"
+- inputText: "Olahraga"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "slider_target"
+- tapOn:
+    id: "slider_target"
+    point: "35%,50%"
+- assertVisible: "3 hari/minggu"
+- scrollUntilVisible:
+    element:
+      id: "btn_simpan"
+- tapOn:
+    id: "btn_simpan"
+# Daftar habit
+- tapOn:
+    id: "nav_habits"
+- assertVisible:
+    id: "habit_card_Olahraga"
+- assertVisible: "0/1 Tugas"
+- takeScreenshot: TC-01_daftar
+# Dashboard: Habit Aktif harus 01
+- tapOn:
+    id: "nav_home"
+- assertVisible: "01"
+- takeScreenshot: TC-01_dashboard

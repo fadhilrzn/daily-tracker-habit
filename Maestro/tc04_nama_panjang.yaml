@@ -1,0 +1,15 @@
+appId: com.example.aplikasi_1
+name: "TC-04 Nama sangat panjang (100 karakter)"
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+- takeScreenshot: TC-04_daftar
+# Tidak crash: Dashboard tetap bisa dibuka
+- tapOn:
+    id: "nav_home"
+- assertVisible: "Progres Harian"
+- takeScreenshot: TC-04_dashboard

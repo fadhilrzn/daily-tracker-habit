@@ -1,0 +1,28 @@
+appId: com.example.aplikasi_1
+name: "TC-02 Batas target 1 dan 7"
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: helpers/tambah_habit_target.yaml
+    env:
+      NAMA: "Meditasi"
+      POINT: "7%,50%"
+      LABEL: "1 hari/minggu"
+# Target bawaan slider adalah 7 (label "Setiap hari")
+- runFlow:
+    file: helpers/tambah_habit.yaml
+    env:
+      NAMA: "Minum Air"
+- takeScreenshot: TC-02_daftar
+# Detail Meditasi: target 1
+- tapOn:
+    id: "habit_card_Meditasi"
+- assertVisible: "0 dari 1 Hari Selesai"
+- takeScreenshot: TC-02_detail_meditasi
+- back
+# Detail Minum Air: target 7
+- tapOn:
+    id: "habit_card_Minum Air"
+- assertVisible: "0 dari 7 Hari Selesai"
+- takeScreenshot: TC-02_detail_minum_air

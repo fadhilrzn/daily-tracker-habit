@@ -1,0 +1,5 @@
+# Konfigurasi workspace Maestro.
+# Hanya file berawalan "tc" yang dijalankan sebagai flow uji.
+# Folder helpers/ berisi subflow yang dipanggil lewat runFlow.
+flows:
+  - "tc*.yaml"
